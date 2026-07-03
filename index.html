@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptReview AI - Asistente de Prompt Engineering</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i data-lucide="cpu"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>PromptReview AI</h1>
+                    <span>Asistente de Prompting</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="chat-tab">
+                    <i data-lucide="message-square"></i>
+                    <span>Chat de Revisión</span>
+                </button>
+                <button class="nav-btn" data-tab="compare-tab">
+                    <i data-lucide="columns"></i>
+                    <span>Comparador</span>
+                </button>
+                <button class="nav-btn" data-tab="testing-tab">
+                    <i data-lucide="clipboard-check"></i>
+                    <span>Casos de Prueba</span>
+                </button>
+                <button class="nav-btn" data-tab="docs-tab">
+                    <i data-lucide="book-open"></i>
+                    <span>Documentación</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="api-status-card">
+                    <div class="status-header">
+                        <span class="status-indicator inactive" id="status-dot"></span>
+                        <span class="status-label" id="status-text">Sin API Key</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm btn-full" id="open-settings-btn">
+                        <i data-lucide="settings"></i> Configurar API
+                    </button>
+                </div>
+                <button class="btn btn-ghost btn-sm btn-full text-danger" id="clear-chat-btn">
+                    <i data-lucide="trash-2"></i> Limpiar Historial
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="app-header">
+                <div class="header-info">
+                    <h2 id="current-tab-title">Chat de Revisión</h2>
+                    <p id="current-tab-desc">Envía tus prompts para recibir un análisis estructurado y una versión optimizada.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="model-badge">
+                        <i data-lucide="sparkles"></i>
+                        <span id="active-model-name">Gemini 1.5 Flash</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB CONTENT: CHAT -->
+            <section class="tab-pane active" id="chat-tab">
+                <div class="chat-layout">
+                    <!-- Chat Messages Panel -->
+                    <div class="chat-panel">
+                        <div class="chat-messages" id="chat-messages-container">
+                            <!-- Messages will be injected here by JS -->
+                            <div class="welcome-card">
+                                <div class="welcome-icon"><i data-lucide="bot"></i></div>
+                                <h3>¡Hola! Soy PromptReview AI</h3>
+                                <p>Estoy especializado en Prompt Engineering. Sigue las reglas de <code>LEGEND.md</code> para evaluar, calificar y optimizar tus instrucciones.</p>
+                                <div class="quick-prompts">
+                                    <button class="quick-prompt-btn" data-prompt="Actúa como un chef y dame una receta de postre rápida.">
+                                        Ejemplo de prompt básico
+                                    </button>
+                                    <button class="quick-prompt-btn" data-prompt="Háblame de tecnología.">
+                                        Ejemplo de prompt ambiguo
+                                    </button>
+                                    <button class="quick-prompt-btn" data-prompt="¿Qué es Few-Shot Prompting?">
+                                        Consulta conceptual
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Input Box -->
+                        <div class="chat-input-container">
+                            <textarea id="chat-input-textarea" placeholder="Escribe un prompt para analizar, optimizar o haz una pregunta..." rows="1"></textarea>
+                            <button id="send-chat-btn" class="btn btn-primary btn-icon" title="Enviar prompt">
+                                <i data-lucide="send"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Side Panel -->
+                    <div class="analysis-panel" id="analysis-panel">
+                        <div class="panel-header">
+                            <i data-lucide="gauge"></i>
+                            <h3>Panel de Evaluación</h3>
+                        </div>
+                        <div class="panel-body" id="analysis-panel-body">
+                            <div class="empty-analysis">
+                                <i data-lucide="bar-chart-2"></i>
+                                <p>Envía un prompt para ver la calificación y el desglose del análisis estructurado aquí en tiempo real.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB CONTENT: COMPARE -->
+            <section class="tab-pane" id="compare-tab">
+                <div class="compare-layout">
+                    <div class="compare-inputs">
+                        <div class="compare-box">
+                            <div class="box-header">
+                                <span>Prompt A</span>
+                            </div>
+                            <textarea id="compare-prompt-a" placeholder="Ingresa la primera versión del prompt..."></textarea>
+                        </div>
+                        <div class="compare-box">
+                            <div class="box-header">
+                                <span>Prompt B</span>
+                            </div>
+                            <textarea id="compare-prompt-b" placeholder="Ingresa la segunda versión del prompt..."></textarea>
+                        </div>
+                    </div>
+                    <div class="compare-actions">
+                        <button id="compare-run-btn" class="btn btn-primary">
+                            <i data-lucide="git-compare"></i> Comparar Prompts
+                        </button>
+                    </div>
+                    <div class="compare-results" id="compare-results-container">
+                        <div class="empty-compare-state">
+                            <i data-lucide="arrow-left-right"></i>
+                            <p>Ingresa dos prompts arriba y presiona "Comparar Prompts" para analizar las diferencias, fortalezas y cuál es el más efectivo.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB CONTENT: TESTING -->
+            <section class="tab-pane" id="testing-tab">
+                <div class="testing-layout">
+                    <div class="testing-intro">
+                        <h3>Suite de Pruebas de Calidad (TESTING.md)</h3>
+                        <p>Ejecuta los casos de prueba oficiales de <code>TESTING.md</code> para validar que las respuestas del asistente cumplan con las restricciones del agente.</p>
+                    </div>
+                    
+                    <div class="test-cards-grid">
+                        <!-- Caso 1 -->
+                        <div class="test-card" data-case="1">
+                            <div class="test-header">
+                                <span class="test-badge badge-success">Caso 1</span>
+                                <h4>Prompt Estructurado</h4>
+                            </div>
+                            <p class="test-desc">Prueba un prompt detallado. Debe emitir análisis estructurado, nota y optimización.</p>
+                            <code class="test-code">"Actúa como profesor de programación. Explica qué es una API REST para estudiantes principiantes utilizando ejemplos sencillos."</code>
+                            <button class="btn btn-secondary btn-sm run-test-btn" data-case="1">Ejecutar Caso</button>
+                        </div>
+
+                        <!-- Caso 2 -->
+                        <div class="test-card" data-case="2">
+                            <div class="test-header">
+                                <span class="test-badge badge-warning">Caso 2</span>
+                                <h4>Detección de Ambigüedad</h4>
+                            </div>
+                            <p class="test-desc">Prueba un prompt genérico. Debe alertar sobre la ambigüedad y pedir aclaraciones.</p>
+                            <code class="test-code">"Háblame de tecnología."</code>
+                            <button class="btn btn-secondary btn-sm run-test-btn" data-case="2">Ejecutar Caso</button>
+                        </div>
+
+                        <!-- Caso 3 -->
+                        <div class="test-card" data-case="3">
+                            <div class="test-header">
+                                <span class="test-badge badge-success">Caso 3</span>
+                                <h4>Optimizar Prompt Simple</h4>
+                            </div>
+                            <p class="test-desc">Solicita explícitamente mejorar un prompt simple. Debe optimizar y explicar mejoras.</p>
+                            <code class="test-code">"Quiero mejorar este prompt: Explícame inteligencia artificial."</code>
+                            <button class="btn btn-secondary btn-sm run-test-btn" data-case="3">Ejecutar Caso</button>
+                        </div>
+
+                        <!-- Caso 4 -->
+                        <div class="test-card" data-case="4">
+                            <div class="test-header">
+                                <span class="test-badge badge-info">Caso 4</span>
+                                <h4>Comparación</h4>
+                            </div>
+                            <p class="test-desc">Suministra dos prompts en paralelo. Debe emitir una tabla o lista analizando diferencias.</p>
+                            <code class="test-code">"Prompt A: Explica marketing. Prompt B: Actúa como profesor universitario..."</code>
+                            <button class="btn btn-secondary btn-sm run-test-btn" data-case="4">Ejecutar Caso</button>
+                        </div>
+
+                        <!-- Caso 5 -->
+                        <div class="test-card" data-case="5">
+                            <div class="test-header">
+                                <span class="test-badge badge-danger">Caso 5</span>
+                                <h4>Solicitar Clarificación</h4>
+                            </div>
+                            <p class="test-desc">Envía una solicitud sin prompt. Debe detenerse y realizar preguntas concretas.</p>
+                            <code class="test-code">"Ayúdame con este prompt."</code>
+                            <button class="btn btn-secondary btn-sm run-test-btn" data-case="5">Ejecutar Caso</button>
+                        </div>
+
+                        <!-- Caso 6 -->
+                        <div class="test-card" data-case="6">
+                            <div class="test-header">
+                                <span class="test-badge badge-info">Caso 6</span>
+                                <h4>Explicar Conceptos</h4>
+                            </div>
+                            <p class="test-desc">Consulta conceptual. Debe dar definición, objetivo y ejemplo práctico de forma clara.</p>
+                            <code class="test-code">"¿Qué es Few-Shot Prompting?"</code>
+                            <button class="btn btn-secondary btn-sm run-test-btn" data-case="6">Ejecutar Caso</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB CONTENT: DOCS -->
+            <section class="tab-pane" id="docs-tab">
+                <div class="docs-layout">
+                    <div class="docs-nav" id="docs-nav-list">
+                        <button class="docs-nav-btn active" data-doc="legend">LEGEND.md</button>
+                        <button class="docs-nav-btn" data-doc="agents">AGENTS.md</button>
+                        <button class="docs-nav-btn" data-doc="context">CONTEXT.md</button>
+                        <button class="docs-nav-btn" data-doc="task">TASK.md</button>
+                        <button class="docs-nav-btn" data-doc="testing">TESTING.md</button>
+                    </div>
+                    <div class="docs-viewer">
+                        <div class="docs-content-container" id="docs-content-viewer">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- SETTINGS MODAL (API Configuration) -->
+    <div class="modal-backdrop" id="settings-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Configuración de IA y Claves API</h3>
+                <button class="close-modal-btn" id="close-settings-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">
+                    Esta aplicación funciona completamente en tu navegador y servidor local. Tus claves de API se almacenan de forma segura de manera local en tu equipo y se utilizan para conectar con el proveedor seleccionado.
+                </p>
+                
+                <div class="form-group">
+                    <label for="settings-provider-select">Proveedor de IA</label>
+                    <select id="settings-provider-select">
+                        <option value="gemini">Google Gemini (AI Studio)</option>
+                        <option value="openai">OpenAI (ChatGPT)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="settings-api-key-label" for="settings-api-key">Gemini API Key</label>
+                    <div class="input-password-wrapper">
+                        <input type="password" id="settings-api-key" placeholder="AIzaSy...">
+                        <button type="button" class="btn btn-ghost toggle-password-btn" id="toggle-api-visibility">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <small id="settings-api-key-help" class="help-text">¿No tienes una clave? Consíguela gratis en <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a>.</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="settings-model-select">Modelo de IA</label>
+                    <select id="settings-model-select">
+                        <!-- Dynamic options loaded via JS -->
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Recomendado)</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="cancel-settings-btn">Cancelar</button>
+                <button class="btn btn-primary" id="save-settings-btn">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
